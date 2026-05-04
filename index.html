@@ -1,0 +1,342 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>TITAN Ω | المحاسبة الذهبية - النسخة النهائية المصححة</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@400;700;900&family=Cairo:wght@400;600;700;900&display=swap" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/@fingerprintjs/fingerprintjs@3.4.1/dist/fp.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            background: radial-gradient(circle at 20% 30%, #0a0f1e, #010101);
+            font-family: 'Cairo', 'Segoe UI', sans-serif;
+            color: #eef5ff;
+            min-height: 100vh;
+            padding-top: 110px;
+        }
+        .nav {
+            position: fixed; top: 0; width: 100%;
+            background: rgba(0, 0, 0, 0.7); backdrop-filter: blur(18px);
+            border-bottom: 2px solid #f5b042;
+            display: flex; align-items: center; justify-content: center; gap: 12px;
+            z-index: 1000; flex-wrap: wrap; padding: 10px 20px;
+            box-shadow: 0 8px 32px rgba(0,0,0,0.3);
+        }
+        .pillar { color: #ccc; text-align: center; cursor: pointer; transition: 0.25s ease; min-width: 75px; padding: 8px 10px; border-radius: 50px; font-weight: 600; }
+        .pillar i { font-size: 24px; display: block; margin-bottom: 6px; }
+        .pillar.active, .pillar:hover { background: rgba(245, 176, 66, 0.2); color: #f5b042; transform: translateY(-4px); }
+        .view { display: none; padding: 20px 30px; animation: fadeInUp 0.5s ease-out; }
+        .view.active { display: block; }
+        @keyframes fadeInUp { from { opacity: 0; transform: translateY(20px); } to { opacity: 1; transform: translateY(0); } }
+        .stat-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 25px; margin-bottom: 40px; }
+        .stat-card { background: rgba(20, 28, 40, 0.6); backdrop-filter: blur(8px); border: 1px solid rgba(245, 176, 66, 0.4); border-radius: 40px; padding: 22px; transition: 0.3s; }
+        .stat-card:hover { border-color: #f5b042; transform: translateY(-8px); background: rgba(30, 40, 55, 0.7); }
+        .stat-val { font-family: 'Orbitron', monospace; font-size: 32px; color: #f5b042; margin-top: 12px; font-weight: 900; text-shadow: 0 0 8px rgba(245,176,66,0.5); }
+        .beast-table { width: 100%; border-collapse: collapse; background: rgba(8, 12, 20, 0.8); border-radius: 32px; overflow: hidden; margin: 20px 0; backdrop-filter: blur(4px); }
+        .beast-table th, .beast-table td { padding: 15px 12px; text-align: right; border-bottom: 1px solid #2a2f3a; }
+        .beast-table th { background: #1e2a3a; color: #f5b042; font-weight: 800; }
+        input, select { background: #111a24; border: 1px solid #2f3b4b; color: #fff; padding: 12px 18px; border-radius: 40px; outline: none; transition: 0.2s; }
+        input:focus, select:focus { border-color: #f5b042; box-shadow: 0 0 10px rgba(245,176,66,0.3); }
+        .btn { padding: 10px 28px; border: none; font-weight: bold; border-radius: 40px; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+        .btn-gold { background: #f5b042; color: #000; box-shadow: 0 4px 12px rgba(245,176,66,0.3); }
+        .btn-gold:hover { background: #ffc55a; transform: scale(1.02); }
+        .btn-red { background: #e63946; color: white; }
+        .btn-red:hover { background: #ff4d5a; }
+        .btn-green { background: #2ecc71; color: black; }
+        .btn-green:hover { background: #3ee882; }
+        .alert-low { color: #ffaa88; font-weight: bold; animation: gentlePulse 1.2s infinite; }
+        @keyframes gentlePulse { 0% { opacity: 0.7; } 50% { opacity: 1; } 100% { opacity: 0.7; } }
+        .license-overlay { position: fixed; top:0; left:0; width:100%; height:100%; background: rgba(0,0,0,0.96); backdrop-filter: blur(20px); z-index: 2000; display: flex; justify-content: center; align-items: center; flex-direction: column; text-align: center; padding: 25px; }
+        .glass-card { background: rgba(20, 30, 45, 0.8); backdrop-filter: blur(12px); border-radius: 60px; padding: 30px; width: 90%; max-width: 550px; border: 1px solid rgba(245,176,66,0.5); }
+        .ref-link { background: #0f1720; padding: 14px; border-radius: 60px; font-family: monospace; word-break: break-all; border: 1px solid #f5b042; }
+        .print-invoice { display: none; }
+        @media print { body * { visibility: hidden; } .print-invoice, .print-invoice * { visibility: visible; } .print-invoice { position: absolute; top:0; right:0; width:100%; background:white; color:black; padding:20px; } }
+        @media (max-width: 768px) { body { padding-top: 140px; } .pillar span { font-size: 11px; } .pillar i { font-size: 20px; } .stat-val { font-size: 26px; } }
+        .admin-hint { position: fixed; bottom: 15px; right: 15px; font-size: 10px; opacity: 0.3; z-index: 999; }
+    </style>
+</head>
+<body>
+
+<!-- شاشة الترخيص -->
+<div id="licenseScreen" class="license-overlay">
+    <div class="glass-card">
+        <i class="fas fa-dragon" style="font-size: 70px; color: #f5b042; margin-bottom: 20px;"></i>
+        <h1>TITAN Ω</h1>
+        <p>🔐 جهازك غير مرخص بعد</p>
+        <div style="margin: 20px 0;">
+            <label>✨ كود الإحالة (اختياري):</label>
+            <input type="text" id="referralCodeInput" placeholder="أدخل كود من دعاك للبرنامج" style="width: 100%;">
+            <div style="margin-top: 20px;">
+                <span>🖨️ بصمة جهازك الفريدة:</span>
+                <div id="fpDisplay" style="background:#0a0f16; padding: 12px; border-radius: 50px; direction: ltr; font-family: monospace; word-break: break-all; margin-top: 10px;"></div>
+            </div>
+            <button id="copyDataBtn" class="btn btn-gold" style="width: 100%; margin-top: 25px;"><i class="fas fa-copy"></i> نسخ البصمة + كود الإحالة</button>
+        </div>
+        <p>💡 بعد الدفع (250$)، أرسل البيانات المنسوخة إلى المدير</p>
+        <p style="font-size: 12px; margin-top: 15px;">إذا لم يكن لديك كود إحالة، اترك الحقل فارغاً</p>
+    </div>
+</div>
+
+<!-- التطبيق الرئيسي -->
+<div id="mainApp" style="display: none;">
+    <nav class="nav">
+        <div class="pillar active" onclick="navTo('radar')"><i class="fas fa-chart-line"></i><span>رادار</span></div>
+        <div class="pillar" onclick="navTo('cashier')"><i class="fas fa-cash-register"></i><span>كاشير</span></div>
+        <div class="pillar" onclick="navTo('inventory')"><i class="fas fa-boxes"></i><span>المخزون</span></div>
+        <div class="pillar" onclick="navTo('supply')"><i class="fas fa-truck"></i><span>توريد</span></div>
+        <div class="pillar" onclick="navTo('reports')"><i class="fas fa-chart-pie"></i><span>تقارير</span></div>
+        <div class="pillar" onclick="navTo('suppliers')"><i class="fas fa-handshake"></i><span>موردين</span></div>
+        <div class="pillar" onclick="navTo('expenses')"><i class="fas fa-receipt"></i><span>مصاريف</span></div>
+        <div class="pillar" onclick="navTo('ledger')"><i class="fas fa-book"></i><span>الصندوق</span></div>
+        <div class="pillar" onclick="navTo('customers')"><i class="fas fa-users"></i><span>الديون</span></div>
+        <div class="pillar" onclick="navTo('referrals')"><i class="fas fa-handshake"></i><span>إحالات</span></div>
+        <div class="pillar" id="adminLogo"><i class="fas fa-crown"></i><span>مدير</span></div>
+    </nav>
+
+    <!-- الرادار -->
+    <section id="radar-view" class="view active">
+        <div class="stat-grid">
+            <div class="stat-card"><i class="fas fa-wallet"></i><span>رصيد الصندوق</span><div id="stat-cash" class="stat-val">$0.00</div></div>
+            <div class="stat-card"><i class="fas fa-chart-line"></i><span>الأرباح الصافية</span><div id="stat-profit" class="stat-val">$0.00</div></div>
+            <div class="stat-card"><i class="fas fa-hand-holding-usd"></i><span>ديون العملاء</span><div id="stat-debts" class="stat-val">$0.00</div></div>
+            <div class="stat-card"><i class="fas fa-cubes"></i><span>قيمة المخزون</span><div id="stat-stock-val" class="stat-val">$0.00</div></div>
+            <div class="stat-card"><i class="fas fa-trophy"></i><span>أرباح الإحالات</span><div id="stat-ref-income" class="stat-val">$0.00</div></div>
+        </div>
+        <div class="stat-card"><i class="fas fa-hand-holding-heart"></i><span>💰 إيداع يدوي للصندوق</span><div><input type="number" id="manualAddAmount" placeholder="المبلغ بالدولار"><button class="btn btn-gold" onclick="manualCashAdd()"><i class="fas fa-plus"></i> إضافة</button><input type="text" id="manualAddNote" placeholder="السبب (اختياري)"></div></div>
+        <div class="stat-card"><i class="fas fa-dolly"></i><span>📦 المخزون الافتتاحي (بضاعة موجودة مسبقاً بدون خصم)</span><div><input type="text" id="openStockId" placeholder="الباركود"><input type="text" id="openStockName" placeholder="الاسم"><input type="number" id="openStockQty" placeholder="الكمية"><input type="number" id="openStockCost" placeholder="التكلفة"><input type="number" id="openStockPrice" placeholder="سعر البيع"><button class="btn btn-green" onclick="addOpeningStock()"><i class="fas fa-plus-circle"></i> إضافة</button></div></div>
+    </section>
+
+    <!-- الكاشير -->
+    <section id="cashier-view" class="view">
+        <div style="display: flex; flex-wrap: wrap; gap: 25px;">
+            <div style="flex: 2;"><input type="text" id="scanIn" placeholder="📱 امسح الباركود أو اكتب..." onkeypress="handleScan(event)" style="width:100%; font-size:1.2rem;"><div id="cartBody" style="margin-top: 20px;"></div></div>
+            <div style="flex:1; background: rgba(10,20,30,0.7); backdrop-filter: blur(8px); padding: 25px; border-radius: 48px;"><div id="mega-total" style="font-size: 2.8rem; text-align: center; color: #f5b042; font-weight: bold;">$0.00</div>
+            <select id="saleMode" style="width:100%; margin: 15px 0;"><option value="CASH">💵 نقدي</option><option value="CREDIT">📝 آجل</option></select>
+            <input type="text" id="customerName" placeholder="اسم العميل (للآجل)" style="width:100%; margin-bottom: 15px;">
+            <button class="btn btn-gold" onclick="completeSale()" style="width:100%;"><i class="fas fa-check-circle"></i> إتمام البيع</button></div>
+        </div>
+    </section>
+
+    <!-- المخزون -->
+    <section id="inventory-view" class="view">
+        <div class="responsive-table"><table class="beast-table"><thead><tr><th>الباركود</th><th>الصنف</th><th>الفئة</th><th>التكلفة</th><th>البيع</th><th>الكمية</th><th></th></tr></thead><tbody id="stockTableBody"></tbody></table></div>
+        <div style="display: flex; flex-wrap: wrap; gap: 10px;"><input type="text" id="newItemId" placeholder="باركود"><input type="text" id="newItemName" placeholder="الاسم"><input type="number" id="newItemCost" placeholder="التكلفة"><input type="number" id="newItemPrice" placeholder="سعر البيع"><input type="number" id="newItemQty" placeholder="الكمية"><button class="btn btn-gold" onclick="addNewItem()"><i class="fas fa-plus"></i> إضافة صنف</button></div>
+    </section>
+
+    <!-- التوريد (شراء بضاعة) - مع خصم من الصندوق -->
+    <section id="supply-view" class="view">
+        <div class="stat-card">
+            <h3><i class="fas fa-truck"></i> توريد بضاعة (شراء من مورد)</h3>
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px,1fr)); gap: 15px;">
+                <input type="text" id="supplyBarcode" placeholder="الباركود">
+                <input type="number" id="supplyQty" placeholder="الكمية">
+                <input type="number" id="supplyCost" placeholder="التكلفة للقطعة">
+                <input type="text" id="supplyProvider" placeholder="المورد (اختياري)">
+            </div>
+            <div id="supplyNewFields" style="display: none; margin-top: 15px;">
+                <input type="text" id="supplyNewName" placeholder="الاسم (للمنتج الجديد)">
+                <input type="number" id="supplyNewPrice" placeholder="سعر البيع">
+            </div>
+            <button class="btn btn-gold" onclick="processSupply()"><i class="fas fa-shopping-cart"></i> توريد (يخصم من الصندوق)</button>
+            <p style="font-size:12px; margin-top:10px;">⚠️ سيتم خصم المبلغ الإجمالي (الكمية × التكلفة) من رصيد الصندوق.</p>
+        </div>
+    </section>
+
+    <!-- التقارير -->
+    <section id="reports-view" class="view">
+        <div class="stat-grid"><div class="stat-card"><h3>⚠️ نواقص المخزون (&lt;5)</h3><div id="lowStockBody"></div></div><div class="stat-card"><h3>⭐ الأكثر مبيعاً</h3><div id="topSellers"></div></div></div>
+        <div class="stat-card"><h3>📅 مبيعات اليوم</h3><div id="daySummary"></div></div>
+        <div class="stat-card"><h3>💰 أرباح آخر 30 يوماً</h3><div id="profit30d"></div></div>
+        <div class="stat-card"><h3>🏭 تقرير الموردين</h3><div id="suppliersReport"></div></div>
+    </section>
+
+    <!-- الموردين -->
+    <section id="suppliers-view" class="view">
+        <div><input type="text" id="supName" placeholder="اسم المورد"><input type="number" id="supTotal" placeholder="إجمالي المشتريات"><input type="number" id="supPaid" placeholder="المدفوع"><button class="btn btn-gold" onclick="addSupplier()">تسجيل دفعة</button></div>
+        <table class="beast-table"><thead><tr><th>المورد</th><th>إجمالي المشتريات</th><th>المدفوع</th><th>المتبقي</th></tr></thead><tbody id="suppliersTableBody"></tbody></tr></section>
+
+    <!-- المصاريف -->
+    <section id="expenses-view" class="view">
+        <div><input type="text" id="ex-reason" placeholder="البيان"><input type="number" id="ex-amount" placeholder="المبلغ"><button class="btn btn-red" onclick="addExpense()">خصم مصروف</button></div>
+        <table class="beast-table"><thead><tr><th>البيان</th><th>المبلغ</th><th>التاريخ</th></tr></thead><tbody id="expensesTableBody"></tbody></table></section>
+
+    <!-- دفتر الأستاذ -->
+    <section id="ledger-view" class="view"><div class="responsive-table"><table class="beast-table"><thead><tr><th>الوقت</th><th>النوع</th><th>البيان</th><th>وارد</th><th>صادر</th><th>الرصيد</th></table></thead><tbody id="ledgerTableBody"></tbody></table></div></section>
+
+    <!-- العملاء والديون -->
+    <section id="customers-view" class="view">
+        <div><input type="text" id="custName" placeholder="اسم العميل"><input type="number" id="custDebt" placeholder="الدين"><button class="btn btn-gold" onclick="addCustomer()">إضافة عميل</button></div>
+        <table class="beast-table"><thead><tr><th>العميل</th><th>الدين ($)</th><th>سداد</th><th>حذف</th></tr></thead><tbody id="customersTableBody"></tbody></table></section>
+
+    <!-- الإحالات -->
+    <section id="referrals-view" class="view">
+        <div class="stat-card"><h3><i class="fas fa-link"></i> كود الإحالة الخاص بك</h3><div class="ref-link" id="refCodeDisplay"></div><button class="btn btn-gold" onclick="copyRefCode()">نسخ الكود</button><button class="btn btn-gold" onclick="copyFullLink()">نسخ الرابط</button></div>
+        <div class="stat-card"><h3><i class="fas fa-trophy"></i> إحالاتي المدفوعة (تسجيل محلي)</h3><table class="beast-table"><thead><tr><th>الجهاز</th><th>التاريخ</th><th>العمولة</th></tr></thead><tbody id="myReferralsBody"></tbody></table><p>إجمالي الأرباح المسجلة: <strong id="totalRefEarnings">$0.00</strong></p><p style="font-size:12px;">🔔 العمولات الحقيقية تُصرف من المدير.</p></div>
+        <div class="stat-card"><h3><i class="fas fa-hand-holding-usd"></i> تسجيل دفع (للمدير فقط)</h3><input type="text" id="payUserCode" placeholder="كود الإحالة المستخدم"><button class="btn btn-green" onclick="registerPayment()">تسجيل دفع 250$</button><p style="font-size:12px;">✋ هذا الزر للمدير للتسجيل المحلي.</p></div>
+    </section>
+    <div id="printInvoiceArea" class="print-invoice"></div>
+</div>
+<div class="admin-hint"><i class="fas fa-crown"></i> اضغط 5 مرات على أيقونة التاج</div>
+
+<script>
+    // -------------------- القائمة البيضاء للبصمات (أضف بصمات العملاء الذين دفعوا) --------------------
+    const ALLOWED_FINGERPRINTS = [
+        // "08a4ba1c575a71d22b9fc315ae3eeef9",
+        // "بصمة_العميل_2"
+	"08a4ba1c575a71d22b9fc315ae3eeef9"
+    ];
+
+    let currentFingerprint = "";
+    async function checkLicense() {
+        const fp = await FingerprintJS.load();
+        const result = await fp.get();
+        currentFingerprint = result.visitorId;
+        document.getElementById('fpDisplay').innerText = currentFingerprint;
+        if (ALLOWED_FINGERPRINTS.includes(currentFingerprint)) {
+            document.getElementById('licenseScreen').style.display = 'none';
+            document.getElementById('mainApp').style.display = 'block';
+            initAllData();
+        } else {
+            document.getElementById('licenseScreen').style.display = 'flex';
+            document.getElementById('mainApp').style.display = 'none';
+        }
+    }
+    document.getElementById('copyDataBtn').onclick = () => {
+        let refCode = document.getElementById('referralCodeInput').value.trim();
+        let text = `البصمة: ${currentFingerprint}\nكود الإحالة: ${refCode || "لا يوجد"}`;
+        navigator.clipboard.writeText(text);
+        alert("تم نسخ البيانات. أرسلها إلى المدير مع الدفع.");
+    };
+
+    // -------------------- البيانات الأساسية --------------------
+    let inventory = JSON.parse(localStorage.getItem('titan_inv')) || {};
+    let stats = JSON.parse(localStorage.getItem('titan_stats')) || { cash: 0, grossProfit: 0, debts: 0, totalExpenses: 0, referralIncome: 0 };
+    let ledger = JSON.parse(localStorage.getItem('titan_ledger')) || [];
+    let expenses = JSON.parse(localStorage.getItem('titan_expenses')) || [];
+    let salesLog = JSON.parse(localStorage.getItem('titan_salesLog')) || [];
+    let referrals = JSON.parse(localStorage.getItem('titan_referrals')) || [];
+    let customers = JSON.parse(localStorage.getItem('titan_customers')) || [];
+    let suppliers = JSON.parse(localStorage.getItem('titan_suppliers')) || [];
+    let userProfile = JSON.parse(localStorage.getItem('titan_userProfile')) || null;
+    let cart = [];
+
+    function saveAll() {
+        localStorage.setItem('titan_inv', JSON.stringify(inventory));
+        localStorage.setItem('titan_stats', JSON.stringify(stats));
+        localStorage.setItem('titan_ledger', JSON.stringify(ledger));
+        localStorage.setItem('titan_expenses', JSON.stringify(expenses));
+        localStorage.setItem('titan_salesLog', JSON.stringify(salesLog));
+        localStorage.setItem('titan_referrals', JSON.stringify(referrals));
+        localStorage.setItem('titan_customers', JSON.stringify(customers));
+        localStorage.setItem('titan_suppliers', JSON.stringify(suppliers));
+        localStorage.setItem('titan_userProfile', JSON.stringify(userProfile));
+        updateRadar(); renderStock(); renderLedger(); renderExpenses(); renderCustomers(); renderSuppliers(); renderReferralsPage(); generateReports();
+    }
+
+    function updateRadar() {
+        document.getElementById('stat-cash').innerText = `$${stats.cash.toFixed(2)}`;
+        let netProfit = stats.grossProfit - stats.totalExpenses;
+        document.getElementById('stat-profit').innerText = `$${netProfit.toFixed(2)}`;
+        document.getElementById('stat-debts').innerText = `$${stats.debts.toFixed(2)}`;
+        let stockVal = 0; for(let k in inventory) stockVal += inventory[k].qty * inventory[k].cost;
+        document.getElementById('stat-stock-val').innerText = `$${stockVal.toFixed(2)}`;
+        document.getElementById('stat-ref-income').innerText = `$${stats.referralIncome.toFixed(2)}`;
+    }
+
+    function addLedgerEntry(type, note, incoming, outgoing) {
+        let newBal = stats.cash + incoming - outgoing;
+        ledger.unshift({ time: new Date().toLocaleString(), type, note, incoming: incoming.toFixed(2), outgoing: outgoing.toFixed(2), balance: newBal.toFixed(2) });
+        stats.cash = newBal;
+        saveAll();
+    }
+
+    // المخزون
+    function renderStock() { let tb = document.getElementById('stockTableBody'); tb.innerHTML=''; for(let id in inventory) { let i=inventory[id]; tb.innerHTML+=`<tr><td>${id}</td><td>${i.name}</td><td>${i.category||'عام'}</td><td>$${i.cost}</td><td>$${i.price}</td><td>${i.qty}</td><td><button class="btn btn-red" onclick="deleteItem('${id}')">✖</button></td></tr>`; } }
+    function deleteItem(id) { if(confirm("حذف الصنف؟")){ delete inventory[id]; saveAll(); } }
+    function addNewItem() { let id=document.getElementById('newItemId').value.trim(); let name=document.getElementById('newItemName').value.trim(); let cost=parseFloat(document.getElementById('newItemCost').value)||0; let price=parseFloat(document.getElementById('newItemPrice').value)||0; let qty=parseInt(document.getElementById('newItemQty').value)||0; if(!id||!name||cost<=0||price<=0) return; inventory[id]={name,cost,price,qty,category:'عام'}; saveAll(); alert("تمت الإضافة"); }
+    // التوريد (خصم من الصندوق)
+    function checkSupplyItem(id) { document.getElementById('supplyNewFields').style.display = (id && !inventory[id]) ? 'flex' : 'none'; }
+    document.getElementById('supplyBarcode').addEventListener('input', function() { checkSupplyItem(this.value); });
+    function processSupply() {
+        let id = document.getElementById('supplyBarcode').value.trim();
+        let qty = parseInt(document.getElementById('supplyQty').value) || 0;
+        let cost = parseFloat(document.getElementById('supplyCost').value) || 0;
+        let provider = document.getElementById('supplyProvider').value.trim();
+        if(!id || qty<=0 || cost<=0) { alert("أدخل باركود، كمية وتكلفة صحيحة"); return; }
+        let totalCost = qty * cost;
+        if(stats.cash < totalCost) { alert("⚠️ رصيد الصندوق لا يكفي لهذه العملية"); return; }
+        if(!inventory[id]) {
+            let newName = document.getElementById('supplyNewName').value.trim();
+            let newPrice = parseFloat(document.getElementById('supplyNewPrice').value) || 0;
+            if(!newName || newPrice<=0) { alert("للمنتج الجديد، أدخل الاسم وسعر البيع"); return; }
+            inventory[id] = { name: newName, cost: cost, price: newPrice, qty: 0, category: 'عام' };
+        }
+        inventory[id].qty += qty;
+        // تحديث المورد (إن وجد)
+        if(provider) {
+            let sup = suppliers.find(s => s.name === provider);
+            if(!sup) { suppliers.push({name: provider, totalPurchased: totalCost, paid: 0}); }
+            else { sup.totalPurchased += totalCost; }
+            saveAll();
+        }
+        addLedgerEntry("توريد", `شراء بضاعة من ${provider || "مورد"} - ${inventory[id].name}`, 0, totalCost);
+        saveAll();
+        alert("تم التوريد وخصم المبلغ من الصندوق");
+        document.getElementById('supplyBarcode').value = '';
+        document.getElementById('supplyQty').value = '';
+        document.getElementById('supplyCost').value = '';
+        document.getElementById('supplyProvider').value = '';
+        document.getElementById('supplyNewName').value = '';
+        document.getElementById('supplyNewPrice').value = '';
+        document.getElementById('supplyNewFields').style.display = 'none';
+        updateRadar(); renderStock();
+    }
+    // باقي الدوال (كما كانت لكن مع تصحيح)
+    function renderLedger() { let tb=document.getElementById('ledgerTableBody'); tb.innerHTML=''; for(let e of ledger) tb.innerHTML+=`<tr><td>${e.time}</td><td>${e.type}</td><td>${e.note}</td><td style="color:#2ecc71">${e.incoming!="0.00"?"$"+e.incoming:""}</td><td style="color:#e74c3c">${e.outgoing!="0.00"?"$"+e.outgoing:""}</td><td>$${e.balance}</td></tr>`; }
+    function renderExpenses() { let tb=document.getElementById('expensesTableBody'); tb.innerHTML=''; expenses.forEach(ex=>{ tb.innerHTML+=`<tr><td>${ex.reason}</td><td>$${ex.amount.toFixed(2)}</td><td>${ex.date}</td></tr>`; }); }
+    function renderCustomers() { let tb=document.getElementById('customersTableBody'); tb.innerHTML=''; customers.forEach((c,i)=>{ tb.innerHTML+=`<tr><td>${c.name}</td><td>$${c.debt.toFixed(2)}</td><td><input type="number" id="payDebt_${i}" placeholder="المبلغ"><button class="btn btn-green" onclick="payDebt(${i})">سداد</button></td><td><button class="btn btn-red" onclick="deleteCustomer(${i})">حذف</button></td></tr>`; }); }
+    function payDebt(idx){ let amt=parseFloat(document.getElementById(`payDebt_${idx}`).value)||0; if(amt>0 && amt<=customers[idx].debt){ customers[idx].debt-=amt; stats.cash+=amt; stats.debts-=amt; addLedgerEntry("سداد دين", `من ${customers[idx].name}`, amt,0); saveAll(); renderCustomers(); } else alert("مبلغ غير صحيح"); }
+    function deleteCustomer(idx){ if(confirm("حذف العميل؟")){ customers.splice(idx,1); saveAll(); renderCustomers(); } }
+    function addCustomer(){ let name=document.getElementById('custName').value.trim(); let debt=parseFloat(document.getElementById('custDebt').value)||0; if(name){ customers.push({name,debt}); saveAll(); renderCustomers(); document.getElementById('custName').value=''; document.getElementById('custDebt').value=''; } }
+    function renderSuppliers() { let tb=document.getElementById('suppliersTableBody'); tb.innerHTML=''; suppliers.forEach(s=>{ tb.innerHTML+=`<tr><td>${s.name}</td><td>$${s.totalPurchased}</td><td>$${s.paid}</td><td>$${s.totalPurchased - s.paid}</td></tr>`; }); }
+    function addSupplier() { let name=document.getElementById('supName').value.trim(); let total=parseFloat(document.getElementById('supTotal').value)||0; let paid=parseFloat(document.getElementById('supPaid').value)||0; if(!name) return; let sup=suppliers.find(s=>s.name===name); if(sup) { sup.totalPurchased+=total; sup.paid+=paid; } else { suppliers.push({name, totalPurchased:total, paid}); } saveAll(); renderSuppliers(); }
+    function manualCashAdd(){ let amt=parseFloat(document.getElementById('manualAddAmount').value)||0; if(amt<=0) return; let note=document.getElementById('manualAddNote').value||"إيداع يدوي"; addLedgerEntry("إيداع صندوق", note, amt, 0); stats.grossProfit+=amt; saveAll(); document.getElementById('manualAddAmount').value=''; document.getElementById('manualAddNote').value=''; alert("تمت الإضافة"); }
+    function addOpeningStock(){ let id=document.getElementById('openStockId').value.trim(); let name=document.getElementById('openStockName').value.trim(); let qty=parseFloat(document.getElementById('openStockQty').value)||0; let cost=parseFloat(document.getElementById('openStockCost').value)||0; let price=parseFloat(document.getElementById('openStockPrice').value)||0; if(!id||!name||qty<=0||cost<=0||price<=0) return; if(inventory[id]) inventory[id].qty+=qty; else inventory[id]={name,cost,price,qty,category:'عام'}; saveAll(); alert("تم"); }
+    function generateReports() {
+        let low=""; for(let id in inventory) if(inventory[id].qty<5) low+=`<div>⚠️ ${inventory[id].name} : ${inventory[id].qty}</div>`; document.getElementById('lowStockBody').innerHTML=low;
+        let today=new Date().toLocaleDateString(); let todaySales=salesLog.filter(s=>s.date===today); let todayQty=todaySales.reduce((s,c)=>s+c.qty,0), todayProfit=todaySales.reduce((s,c)=>s+c.profit,0); document.getElementById('daySummary').innerHTML=`القطع: ${todayQty}<br>أرباح اليوم: $${todayProfit.toFixed(2)}`;
+        let prod={}; salesLog.forEach(s=>{ prod[s.name]=(prod[s.name]||0)+s.qty; }); let top=Object.entries(prod).sort((a,b)=>b[1]-a[1]).slice(0,5); document.getElementById('topSellers').innerHTML=top.map(t=>`<div>🏆 ${t[0]} : ${t[1]} قطعة</div>`).join('');
+        let last30 = salesLog.filter(s=> new Date(s.date) > new Date(Date.now()-30*86400000)).reduce((a,b)=>a+b.profit,0); document.getElementById('profit30d').innerHTML=`$${last30.toFixed(2)}`;
+        let supReport = suppliers.map(s=>`${s.name}: مشتريات $${s.totalPurchased} | مدفوع $${s.paid}`).join('<br>'); document.getElementById('suppliersReport').innerHTML=supReport||"لا يوجد موردون";
+    }
+    function handleScan(e){ if(e.key==='Enter'){ let id=e.target.value.trim(); if(inventory[id]){ let ex=cart.find(c=>c.id===id); if(ex) ex.qty++; else cart.push({...inventory[id],id,qty:1}); renderCart();} else alert("❌ غير موجود"); e.target.value='';} }
+    function renderCart(){ let c=document.getElementById('cartBody'); c.innerHTML=''; let total=0; cart.forEach((item,i)=>{ total+=item.price*item.qty; c.innerHTML+=`<div style="background:#1e2a36; margin-bottom:12px; padding:12px; border-radius:30px; display:flex; justify-content:space-between;"><span>${item.name} x${item.qty}</span><span>$${(item.price*item.qty).toFixed(2)}</span><button onclick="removeCartItem(${i})" style="background:#e74c3c; border:none; border-radius:30px; padding:0 12px;">✖</button></div>`; }); document.getElementById('mega-total').innerText=`$${total.toFixed(2)}`; }
+    function removeCartItem(i){ cart.splice(i,1); renderCart(); }
+    function completeSale(){
+        if(cart.length===0) return alert("السلة فارغة");
+        let mode=document.getElementById('saleMode').value; let customer=document.getElementById('customerName').value.trim();
+        let totalAmt=0, totalProfit=0, saleItems=[];
+        for(let item of cart){ totalAmt+=item.price*item.qty; totalProfit+=(item.price-item.cost)*item.qty; inventory[item.id].qty-=item.qty; saleItems.push({name:item.name,qty:item.qty,price:item.price,cost:item.cost}); }
+        if(mode==='CASH'){ if(!confirm(`💰 بيع نقدي $${totalAmt.toFixed(2)}?`)) return; addLedgerEntry("مبيعات نقدي", `فاتورة ${customer||''}`, totalAmt,0); stats.grossProfit+=totalProfit; saleItems.forEach(it=>salesLog.push({name:it.name,qty:it.qty,profit:(it.price-it.cost)*it.qty,date:new Date().toLocaleDateString(),type:'CASH'})); }
+        else{ if(!customer) return alert("الآجل يحتاج اسم العميل"); if(!confirm(`📝 بيع آجل $${totalAmt.toFixed(2)} للعميل ${customer}?`)) return; stats.debts+=totalAmt; let cust=customers.find(c=>c.name===customer); if(cust) cust.debt+=totalAmt; else customers.push({name:customer,debt:totalAmt}); ledger.unshift({time:new Date().toLocaleString(),type:"بيع آجل",note:`لـ ${customer}`,incoming:"0.00",outgoing:"0.00",balance:stats.cash.toFixed(2)}); stats.grossProfit+=totalProfit; saleItems.forEach(it=>salesLog.push({name:it.name,qty:it.qty,profit:(it.price-it.cost)*it.qty,date:new Date().toLocaleDateString(),type:'CREDIT',customer})); }
+        let invHtml=`<div><h2>فاتورة TITAN</h2><p>${new Date().toLocaleString()}</p><p>العميل: ${customer||'نقدي'}</p><table border="1"><tr><th>الصنف</th><th>الكمية</th><th>السعر</th><th>الإجمالي</th></tr>${saleItems.map(i=>`<tr><td>${i.name}</td><td>${i.qty}</td><td>$${i.price.toFixed(2)}</td><td>$${(i.qty*i.price).toFixed(2)}</td></tr>`).join('')}<tr><td colspan="3"><strong>الإجمالي</strong></td><td><strong>$${totalAmt.toFixed(2)}</strong></td></tr></table></div>`;
+        printInvoice(invHtml);
+        cart=[]; renderCart(); document.getElementById('customerName').value=''; saveAll(); alert("✅ تمت");
+    }
+    function printInvoice(html){ let div=document.getElementById('printInvoiceArea'); div.innerHTML=html; window.print(); div.innerHTML=''; }
+    function addExpense(){ let reason=document.getElementById('ex-reason').value.trim(); let amt=parseFloat(document.getElementById('ex-amount').value)||0; if(!reason||amt<=0) return; if(stats.cash<amt) return alert("رصيد غير كافٍ"); if(!confirm(`خصم مصروف ${reason} بقيمة $${amt}؟`)) return; addLedgerEntry("مصروفات", reason,0,amt); stats.totalExpenses+=amt; expenses.push({reason,amount:amt,date:new Date().toLocaleString()}); saveAll(); document.getElementById('ex-reason').value=''; document.getElementById('ex-amount').value=''; alert("تم"); }
+    // الإحالات
+    function initUserProfile() { if(!userProfile){ userProfile={ myCode:'REF'+Math.random().toString(36).substring(2,8).toUpperCase(), myReferrer:null, earnedCommission:0 }; saveAll(); } }
+    function renderReferralsPage(){ if(!userProfile) initUserProfile(); document.getElementById('refCodeDisplay').innerHTML=userProfile.myCode; let myRefs=referrals.filter(r=>r.referrerCode===userProfile.myCode && r.paidStatus); let total=myRefs.reduce((s,r)=>s+r.commission,0); document.getElementById('totalRefEarnings').innerText=`$${total.toFixed(2)}`; let tb=document.getElementById('myReferralsBody'); tb.innerHTML=''; myRefs.forEach(r=>{ tb.innerHTML+=`<tr><td>${r.referredCode}</td><td>${r.paymentDate||'—'}</td><td>$${r.commission.toFixed(2)}</td></tr>`; }); stats.referralIncome=total; saveAll(); updateRadar(); }
+    function registerPayment(){ let code=document.getElementById('payUserCode').value.trim(); let ref=referrals.find(r=>r.referredCode===code && !r.paidStatus); if(!ref){ alert("إحالة غير موجودة"); return; } let commission=25; ref.paidStatus=true; ref.paymentDate=new Date().toLocaleString(); ref.commission=commission; if(userProfile && userProfile.myCode===ref.referrerCode){ stats.cash+=commission; stats.referralIncome+=commission; addLedgerEntry("عمولة إحالة",`مكافأة ${code}`,commission,0); } saveAll(); renderReferralsPage(); document.getElementById('payUserCode').value=''; alert("تم"); }
+    function copyRefCode(){ navigator.clipboard.writeText(userProfile.myCode); alert("تم"); }
+    function copyFullLink(){ let url=window.location.href.split('?')[0]+'?ref='+userProfile.myCode; navigator.clipboard.writeText(url); alert("تم"); }
+    function initAllData() { initUserProfile(); saveAll(); navTo('radar'); }
+    function navTo(id) { document.querySelectorAll('.view').forEach(v=>v.classList.remove('active')); document.getElementById(id+'-view').classList.add('active'); if(id==='inventory') renderStock(); if(id==='reports') generateReports(); if(id==='ledger') renderLedger(); if(id==='expenses') renderExpenses(); if(id==='customers') renderCustomers(); if(id==='suppliers') renderSuppliers(); if(id==='referrals') renderReferralsPage(); updateRadar(); }
+    let adminClicks=0; document.getElementById('adminLogo').addEventListener('click',()=>{ adminClicks++; if(adminClicks>=5){ alert("🔧 لوحة المدير: قم بتعديل ALLOWED_FINGERPRINTS في ملف index.html لإضافة بصمات العملاء الذين دفعوا."); adminClicks=0; } });
+    checkLicense();
+</script>
+</body>
+</html>
